@@ -1,0 +1,19 @@
+# Cloudflare Tunnel como contenedor, junto al sistema (se usa SOBRE docker-compose.prod.yml)
+# Uso:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.tunnel.yml --env-file .env up -d --build
+#
+# Requiere TUNNEL_TOKEN en el .env (token del túnel creado en la cuenta de Cloudflare del dominio).
+# Rutas del túnel (Published application), por nombre de servicio dentro de la red de Docker:
+#   vet.<dominio>      -> http://frontend:3000
+#   vet-api.<dominio>  -> http://backend:5000
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: veterinaria_prod_tunnel
+    restart: always
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    depends_on:
+      - frontend
+      - backend
